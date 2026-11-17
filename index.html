@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Votação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<link rel="stylesheet" href="assets/styles.css?v=6">
+</head>
+<body>
+<div class="topo-wrap gutter">
+  <header class="topo">
+    <div class="marca">
+      <img class="logo" data-logo alt="Logo" hidden>
+      <span class="selo" data-sigla>V</span>
+      <div class="txt"><b data-org></b><small id="titulo-topo">Votação</small></div>
+    </div>
+    <nav class="abas" role="tablist">
+      <button role="tab" id="tab-votar" aria-selected="true" data-rota="votar">Votar</button>
+      <button role="tab" id="tab-resultados" aria-selected="false" data-rota="resultados">Resultados</button>
+    </nav>
+  </header>
+</div>
+<div class="faixa" aria-hidden="true"><div class="faixa-trilho" id="faixa"></div></div>
+
+<!-- ======================= VOTAR ======================= -->
+<main class="coluna gutter" id="pg-votar">
+  <div id="aviso-geral" class="aviso erro" hidden></div>
+
+  <!-- 1. Identificação -->
+  <section class="cartao" id="v-login">
+    <header>
+      <span class="tag" id="v-status"><span class="ponto"></span><span id="v-status-txt">Carregando…</span></span>
+      <h1 id="v-titulo">Votação</h1>
+      <p>Informe sua identificação e o código pessoal que você recebeu. Leva menos de um minuto.</p>
+    </header>
+    <form id="f-login" class="grade" novalidate>
+      <div class="campo"><label for="ident">Identificação</label><input id="ident" autocomplete="off" placeholder="Matrícula ou CPF" required><span class="dica">Do jeito que está no cadastro de votantes.</span></div>
+      <div class="campo"><label for="codigo">Código de votação</label><input id="codigo" class="mono" autocomplete="off" autocapitalize="characters" placeholder="ABC123" maxlength="12" required></div>
+      <div id="erro-login" class="aviso erro inteiro" hidden role="alert"></div>
+      <div class="acoes inteiro"><button class="btn grande" id="btn-entrar" type="submit">Entrar para votar</button></div>
+    </form>
+  </section>
+
+  <!-- 2. Cédula -->
+  <section class="cartao" id="v-cedula" hidden>
+    <div class="passos" id="passos"></div>
+    <header>
+      <span class="eyebrow" id="c-contador"></span>
+      <h2 class="cargo-titulo" id="c-cargo"></h2>
+      <p id="c-instrucao"></p>
+    </header>
+    <div id="c-candidato"></div>
+    <div class="opcoes" id="c-opcoes" role="radiogroup"></div>
+    <div class="acoes" style="justify-content:space-between">
+      <button class="btn sec" id="c-voltar" type="button">Voltar</button>
+      <button class="btn" id="c-avancar" type="button" disabled>Próximo</button>
+    </div>
+  </section>
+
+  <!-- 3. Revisão -->
+  <section class="cartao" id="v-revisao" hidden>
+    <header>
+      <span class="eyebrow">Confira antes de confirmar</span>
+      <h2 class="cargo-titulo">Seu voto</h2>
+      <p>Depois de confirmar, o voto não pode ser alterado.</p>
+    </header>
+    <div class="revisao" id="r-lista"></div>
+    <div id="erro-voto" class="aviso erro" hidden role="alert"></div>
+    <div class="acoes" style="justify-content:space-between">
+      <button class="btn sec" id="r-voltar" type="button">Voltar</button>
+      <button class="btn" id="r-confirmar" type="button">Confirmar voto ✓</button>
+    </div>
+  </section>
+
+  <!-- 4. Fim -->
+  <section class="cartao" id="v-fim" hidden>
+    <div class="fim">
+      <div class="confete" id="confete" aria-hidden="true"></div>
+      <div class="check" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2>Voto registrado</h2>
+      <p class="nota" id="f-retorno"></p>
+      <button class="btn" id="f-sair" type="button">Encerrar</button>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= RESULTADOS ======================= -->
+<main class="largo gutter" id="pg-resultados" hidden>
+  <div class="titulo-painel">
+    <div>
+      <span class="tag" id="d-status-tag"><span class="ponto"></span><span id="d-status"></span></span>
+      <h1 id="d-titulo">Votação</h1>
+    </div>
+    <div class="acoes"><span class="nota" id="d-atualizado"></span><button class="btn sec peq" id="d-atualizar" type="button">Atualizar</button></div>
+  </div>
+
+  <div id="d-erro" class="aviso erro" hidden role="alert"></div>
+
+  <div class="kpis" id="d-kpis"></div>
+
+  <div class="acoes-res">
+    <!-- Abrir apuração (só secretário) -->
+    <section class="cartao bloco-apuracao">
+      <header>
+        <span class="eyebrow">Só para o secretário</span>
+        <h2>Apuração</h2>
+        <p>Abre os resultados em tela cheia, um cargo por vez. Funciona durante ou depois da votação.</p>
+      </header>
+      <form id="f-chave" class="grade-chave" novalidate>
+        <input id="chave-admin" type="password" placeholder="Chave do secretário" aria-label="Chave do secretário" autocomplete="off">
+        <button class="btn" id="btn-apuracao" type="submit">Abrir apuração →</button>
+      </form>
+      <div id="erro-chave" class="aviso erro" hidden role="alert"></div>
+    </section>
+
+    <!-- Arquivo de conferência (liberado pelo secretário na planilha) -->
+    <section class="cartao bloco-conferencia">
+      <header>
+        <span class="eyebrow">Conferência</span>
+        <h2>Confira seu voto</h2>
+        <p id="conf-txt">A lista com cada código de votação e o voto correspondente fica disponível aqui quando o secretário liberar.</p>
+      </header>
+      <div class="acoes" id="conf-botoes" hidden>
+        <button class="btn" id="baixar-xml" type="button">⬇ Baixar planilha (.xml)</button>
+        <button class="btn sec" id="baixar-csv" type="button">⬇ Baixar .csv</button>
+      </div>
+      <div id="erro-conf" class="aviso erro" hidden role="alert"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ======================= APURAÇÃO (tela cheia, sem números de participação) ======================= -->
+<div class="apuracao" id="pg-apuracao" hidden>
+  <header class="ap-topo gutter">
+    <div class="marca">
+      <img class="logo" data-logo alt="Logo" hidden>
+      <span class="selo" data-sigla>V</span>
+      <div class="txt"><b id="ap-titulo">Apuração</b><small id="ap-atualizado">Carregando…</small></div>
+    </div>
+    <div class="car-barra">
+      <button class="seta" id="d-ant" type="button" aria-label="Cargo anterior">←</button>
+      <div class="pontos" id="d-pontos"></div>
+      <button class="seta" id="d-prox" type="button" aria-label="Próximo cargo">→</button>
+      <button class="btn sec peq" id="d-auto" type="button" aria-pressed="false">▶ Passar sozinho</button>
+      <button class="btn sec peq" id="ap-tela" type="button">⛶ Tela cheia</button>
+      <button class="btn peq" id="ap-sair" type="button">Sair</button>
+    </div>
+  </header>
+  <div class="ap-palco gutter">
+    <div id="ap-erro" class="aviso erro" hidden role="alert"></div>
+    <div class="slide" id="d-slide" aria-live="polite"></div>
+    <p class="nota" id="d-vazio" hidden>Nenhum candidato cadastrado.</p>
+  </div>
+</div>
+
+<script src="config.js?v=6"></script>
+<script src="assets/api.js?v=6"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const CFG = window.CONFIG || {};
+  API.aplicarMarca();
+
+  let config = null;            // {titulo, status, percentual, cargos}
+  let sessao = null;            // {identificacao, codigo, nome}
+  let votos = {};               // cargo -> escolha
+  let passo = 0;
+  let timerRetorno = null, timerPainel = null;
+  // Chave do secretário: fica só nesta aba do navegador
+  let chaveAdmin = '';
+  try { chaveAdmin = sessionStorage.getItem('vot-chave') || ''; } catch (e) {}
+  function guardarChave(k) { chaveAdmin = k; try { k ? sessionStorage.setItem('vot-chave', k) : sessionStorage.removeItem('vot-chave'); } catch (e) {} }
+
+  /* ---------- Abas / rotas (#votar, #resultados, #apuracao) ---------- */
+  function rota() {
+    let r = location.hash === '#resultados' ? 'resultados' : location.hash === '#apuracao' ? 'apuracao' : 'votar';
+    if (r === 'apuracao' && !chaveAdmin) { location.replace('#resultados'); return; }
+    $('pg-votar').hidden = r !== 'votar';
+    $('pg-resultados').hidden = r !== 'resultados';
+    $('pg-apuracao').hidden = r !== 'apuracao';
+    document.body.classList.toggle('modo-apuracao', r === 'apuracao');
+    $('tab-votar').setAttribute('aria-selected', r === 'votar');
+    $('tab-resultados').setAttribute('aria-selected', r !== 'votar');
+    clearInterval(timerPainel);
+    if (r !== 'apuracao') ligarAuto(false);
+    if (r === 'resultados' || r === 'apuracao') {
+      carregarResultado();
+      const s = Number(CFG.ATUALIZAR_PAINEL_SEG) || 0;
+      if (s > 0) timerPainel = setInterval(() => { if (!document.hidden) carregarResultado(true); }, s * 1000);
+      if (r === 'apuracao' && CFG.PASSAR_AUTOMATICO) ligarAuto(true);
+    }
+  }
+  document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.rota; }));
+  window.addEventListener('hashchange', rota);
+
+  /* ---------- Config ---------- */
+  async function carregarConfig() {
+    if (!API.configurado()) {
+      $('aviso-geral').textContent = 'Sistema ainda não configurado: preencha API_URL no arquivo config.js.';
+      $('aviso-geral').hidden = false; $('v-status-txt').textContent = 'Não configurado';
+      return;
+    }
+    try {
+      config = await API.get({ action: 'config' });
+      $('v-titulo').textContent = config.titulo; $('titulo-topo').textContent = config.titulo;
+      document.title = config.titulo;
+      const msg = { Aberta: 'Votação aberta', Fechada: 'Ainda não começou', Encerrada: 'Votação encerrada' };
+      $('v-status-txt').textContent = msg[config.status];
+      $('v-status').className = 'tag ' + config.status;
+      faixa(config.titulo, msg[config.status]);
+      const aberta = config.status === 'Aberta';
+      $('btn-entrar').disabled = !aberta;
+      const box = $('erro-login');
+      if (!aberta) {
+        box.className = 'aviso info inteiro';
+        box.textContent = config.status === 'Encerrada' ? 'A votação foi encerrada. Obrigado pela participação!' : 'A votação ainda não começou. Esta tela se atualiza sozinha quando abrir.';
+        box.hidden = false;
+      } else if (box.classList.contains('info')) {
+        box.hidden = true;   // abriu: some o aviso de "ainda não começou"
+      }
+      $('aviso-geral').hidden = true;
+    } catch (e) {
+      $('aviso-geral').textContent = 'Não foi possível carregar a votação: ' + e.message; $('aviso-geral').hidden = false;
+    }
+  }
+
+  /* ---------- Atualização automática do status (abrir / encerrar na planilha) ---------- */
+  async function verificarStatus() {
+    if (!API.configurado() || document.hidden || $('pg-votar').hidden) return;
+    if (sessao) {
+      // No meio do voto: só confere o status, sem trocar a lista de cargos
+      try {
+        const c = await API.get({ action: 'config' });
+        if (c.status !== 'Aberta' && sessao && $('v-fim').hidden) sair();   // volta ao início com o aviso "encerrada"
+      } catch (e) { /* tenta de novo na próxima rodada */ }
+      return;
+    }
+    if (!$('v-login').hidden && !$('btn-entrar').textContent.includes('Verificando')) carregarConfig();
+  }
+  setInterval(verificarStatus, (Number(CFG.ATUALIZAR_STATUS_SEG) || 15) * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarStatus(); });
+
+  /* ---------- Faixa e confete ---------- */
+  function faixa(titulo, status) {
+    const f = $('faixa'); f.innerHTML = '';
+    const itens = [titulo, status, CFG.NOME_ORGANIZACAO || '', 'Seu voto conta'].filter(Boolean);
+    for (let i = 0; i < 6; i++) itens.forEach(t => { const s = document.createElement('span'); s.textContent = t; f.appendChild(s); });
+  }
+  faixa('Votação', 'Seu voto conta');
+
+  function confete() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = $('confete'); c.innerHTML = '';
+    const cores = ['#e5112b', '#160a0c', '#ffd23f', '#f08c98'];
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%';
+      p.style.background = cores[i % cores.length];
+      p.style.animationDelay = (Math.random() * .5) + 's';
+      p.style.animationDuration = (1.4 + Math.random()) + 's';
+      c.appendChild(p);
+    }
+  }
+
+  /* ---------- Fotos dos candidatos ---------- */
+  // Aceita: nome de arquivo (pasta fotos/), link completo, ou link do Google Drive
+  function fotoURL(f) {
+    f = String(f || '').trim();
+    if (!f) return '';
+    const drive = f.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/);
+    if (drive) return 'https://lh3.googleusercontent.com/d/' + drive[1] + '=w400';
+    if (/^https?:\/\//i.test(f)) return f;
+    return 'fotos/' + f.replace(/^\/+/, '');
+  }
+  function iniciais(nome) {
+    return String(nome || '?').replace(/^exemplo:\s*/i, '').trim().split(/\s+/).filter(Boolean)
+      .map(p => p[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
+  }
+  function avatar(c, tam) {
+    const a = document.createElement('span'); a.className = 'avatar ' + (tam || '');
+    a.setAttribute('aria-hidden', 'true');
+    const ini = document.createElement('span'); ini.textContent = iniciais(c.nome); a.appendChild(ini);
+    const url = fotoURL(c.foto);
+    if (url) {
+      const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onload = () => a.classList.add('com-foto');
+      img.onerror = () => img.remove();
+      img.src = url; a.appendChild(img);
+    }
+    return a;
+  }
+
+  /* ---------- Som de confirmação (gerado no navegador, sem arquivo) ---------- */
+  let audioCtx = null;
+  function prepararSom() {
+    if (CFG.SOM_CONFIRMAR === false) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+  function tocarSom() {
+    if (!audioCtx) return;
+    try {
+      const t0 = audioCtx.currentTime + 0.02;
+      const notas = [[1568, .07], [1976, .07], [1568, .07], [1976, .07], [1568, .07], [1976, .07], [2349, .32]];
+      const ganho = audioCtx.createGain(); ganho.gain.value = 0.12; ganho.connect(audioCtx.destination);
+      let t = t0;
+      notas.forEach(([f, d]) => {
+        const o = audioCtx.createOscillator(); o.type = 'square'; o.frequency.value = f;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.005);
+        g.gain.setValueAtTime(1, t + d - 0.015); g.gain.linearRampToValueAtTime(0, t + d);
+        o.connect(g); g.connect(ganho); o.start(t); o.stop(t + d + 0.01);
+        t += d;
+      });
+    } catch (e) { /* sem som neste navegador */ }
+  }
+
+  /* ---------- Fluxo de votação ---------- */
+  function mostrar(id) { ['v-login', 'v-cedula', 'v-revisao', 'v-fim'].forEach(s => $(s).hidden = s !== id); window.scrollTo({ top: 0 }); }
+
+  $('f-login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const ident = $('ident').value.trim(), cod = $('codigo').value.trim(), box = $('erro-login');
+    box.className = 'aviso erro inteiro';
+    if (!ident || !cod) { box.textContent = 'Preencha a identificação e o código.'; box.hidden = false; return; }
+    $('btn-entrar').disabled = true; $('btn-entrar').textContent = 'Verificando…'; box.hidden = true;
+    try {
+      await carregarConfig();               // pega a lista de cargos mais recente
+      const r = await API.post({ action: 'entrar', identificacao: ident, codigo: cod });
+      if (!config.cargos.length) throw new Error('Nenhum candidato cadastrado ainda.');
+      sessao = { identificacao: ident, codigo: cod, nome: r.nome };
+      votos = {}; passo = 0;
+      renderPasso(); mostrar('v-cedula');
+    } catch (err) { box.textContent = err.message; box.hidden = false; }
+    finally { $('btn-entrar').textContent = 'Entrar para votar'; $('btn-entrar').disabled = !(config && config.status === 'Aberta'); }
+  });
+
+  function renderPasso() {
+    const cg = config.cargos[passo], n = config.cargos.length;
+    $('passos').innerHTML = '';
+    for (let i = 0; i < n; i++) { const s = document.createElement('span'); if (i <= passo) s.className = 'feito'; $('passos').appendChild(s); }
+    $('c-contador').textContent = (passo === 0 && sessao.nome ? 'Olá, ' + sessao.nome + ' · ' : '') + 'Cargo ' + (passo + 1) + ' de ' + n;
+    $('c-cargo').textContent = cg.cargo;
+
+    const cand = $('c-candidato'); cand.innerHTML = '';
+    const ops = $('c-opcoes'); ops.innerHTML = ''; ops.className = 'opcoes';
+
+    if (cg.tipo === 'unico') {
+      const c = cg.candidatos[0];
+      $('c-instrucao').textContent = 'Candidatura única. Você aprova este nome para o cargo?';
+      const box = document.createElement('div'); box.className = 'unico-cand';
+      const txt = document.createElement('div'); txt.className = 'uc-txt';
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = c.nome + (c.numero ? '  ·  ' + c.numero : '');
+      txt.appendChild(nm);
+      if (c.descricao) { const d = document.createElement('span'); d.className = 'ds'; d.textContent = c.descricao; txt.appendChild(d); }
+      box.append(avatar(c, 'md'), txt);
+      cand.appendChild(box);
+      ops.classList.add('tres');
+      cg.opcoes.forEach(o => ops.appendChild(botaoOpcao(cg, o, null, o === 'Branco')));
+    } else {
+      $('c-instrucao').textContent = 'Escolha um candidato ou vote em branco.';
+      cg.candidatos.forEach(c => ops.appendChild(botaoOpcao(cg, c.nome, c, false)));
+      ops.appendChild(botaoOpcao(cg, 'Branco', { descricao: 'Não escolher nenhum candidato' }, true));
+    }
+    $('c-voltar').textContent = passo === 0 ? 'Cancelar' : 'Voltar';
+    $('c-avancar').textContent = passo === n - 1 ? 'Revisar voto' : 'Próximo';
+    $('c-avancar').disabled = !votos[cg.cargo];
+  }
+
+  function botaoOpcao(cg, valor, info, branco) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opcao' + (branco ? ' op-branco' : '');
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(votos[cg.cargo] === valor));
+    const m = document.createElement('span'); m.className = 'marca-op'; b.appendChild(m);
+    if (info && !branco && info.nome) b.appendChild(avatar(info, 'sm'));
+    const t = document.createElement('span'); t.className = 'txt';
+    const nb = document.createElement('b'); nb.textContent = valor; t.appendChild(nb);
+    if (info && info.descricao) { const sm = document.createElement('small'); sm.textContent = info.descricao; t.appendChild(sm); }
+    b.appendChild(t);
+    if (info && info.numero) { const nu = document.createElement('span'); nu.className = 'numero'; nu.textContent = info.numero; b.appendChild(nu); }
+    b.addEventListener('click', () => {
+      votos[cg.cargo] = valor;
+      $('c-opcoes').querySelectorAll('.opcao').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+      $('c-avancar').disabled = false;
+    });
+    return b;
+  }
+
+  $('c-avancar').addEventListener('click', () => {
+    if (passo < config.cargos.length - 1) { passo++; renderPasso(); }
+    else { renderRevisao(); mostrar('v-revisao'); }
+  });
+  $('c-voltar').addEventListener('click', () => {
+    if (passo > 0) { passo--; renderPasso(); } else sair();
+  });
+
+  function renderRevisao() {
+    const l = $('r-lista'); l.innerHTML = '';
+    config.cargos.forEach((cg, i) => {
+      const row = document.createElement('div');
+      const esq = document.createElement('div'); esq.style.display = 'grid';
+      const c = document.createElement('span'); c.className = 'rc'; c.textContent = cg.cargo;
+      const v = document.createElement('span'); v.className = 'rv';
+      v.textContent = cg.tipo === 'unico' ? votos[cg.cargo] + ' para ' + cg.candidatos[0].nome : votos[cg.cargo];
+      if (votos[cg.cargo] === 'Branco') v.textContent = 'Em branco';
+      esq.append(c, v);
+      const corr = document.createElement('button'); corr.type = 'button'; corr.className = 'linkbtn'; corr.textContent = 'Corrigir';
+      corr.addEventListener('click', () => { passo = i; renderPasso(); mostrar('v-cedula'); });
+      row.append(esq, corr); l.appendChild(row);
+    });
+    $('erro-voto').hidden = true;
+  }
+  $('r-voltar').addEventListener('click', () => { passo = config.cargos.length - 1; renderPasso(); mostrar('v-cedula'); });
+
+  $('r-confirmar').addEventListener('click', async () => {
+    const btn = $('r-confirmar'); btn.disabled = true; btn.textContent = 'Registrando…'; $('erro-voto').hidden = true;
+    prepararSom();   // o navegador só libera áudio a partir de um clique
+    try {
+      await API.post({ action: 'votar', identificacao: sessao.identificacao, codigo: sessao.codigo, votos });
+      tocarSom(); mostrar('v-fim'); confete(); iniciarRetorno();
+    } catch (err) { $('erro-voto').textContent = 'O voto não foi registrado: ' + err.message; $('erro-voto').hidden = false; }
+    finally { btn.disabled = false; btn.textContent = 'Confirmar voto ✓'; }
+  });
+
+  function iniciarRetorno() {
+    let s = Number(CFG.RETORNO_AUTOMATICO_SEG) || 0;
+    if (!s) { $('f-retorno').textContent = ''; return; }
+    const tick = () => { $('f-retorno').textContent = 'A tela volta para o início em ' + s + 's.'; if (s-- <= 0) sair(); };
+    tick(); timerRetorno = setInterval(tick, 1000);
+  }
+
+  function sair() {
+    clearInterval(timerRetorno);
+    sessao = null; votos = {}; passo = 0;
+    $('f-login').reset(); $('erro-login').hidden = true;
+    mostrar('v-login'); carregarConfig();
+  }
+  $('f-sair').addEventListener('click', sair);
+
+  /* ---------- Painel de resultados ---------- */
+  const pct = (a, b) => b ? (a / b) * 100 : 0;
+  const fmtPct = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+
+  async function carregarResultado(silencioso) {
+    if (!API.configurado()) { $('d-erro').textContent = 'Sistema ainda não configurado: preencha API_URL em config.js.'; $('d-erro').hidden = false; return; }
+    if (!silencioso) $('d-atualizar').disabled = true;
+    const naApuracao = !$('pg-apuracao').hidden;
+    try {
+      const params = { action: 'resultado' }; if (naApuracao && chaveAdmin) params.chave = chaveAdmin;
+      const r = await API.get(params);
+      $('d-erro').hidden = true; $('ap-erro').hidden = true;
+      renderResultado(r);
+    } catch (e) {
+      if (/chave/i.test(e.message)) { guardarChave(''); if (naApuracao) { location.hash = 'resultados'; mostrarErroChave(e.message); return; } }
+      const alvo = naApuracao ? $('ap-erro') : $('d-erro');
+      alvo.textContent = e.message; alvo.hidden = false;
+    } finally { $('d-atualizar').disabled = false; }
+  }
+  $('d-atualizar').addEventListener('click', () => carregarResultado());
+
+  function mostrarErroChave(msg) { $('erro-chave').textContent = msg; $('erro-chave').hidden = false; }
+
+  // Abrir apuração: confere a chave antes de entrar
+  $('f-chave').addEventListener('submit', async e => {
+    e.preventDefault();
+    const k = $('chave-admin').value.trim(), btn = $('btn-apuracao');
+    $('erro-chave').hidden = true;
+    if (!k) { mostrarErroChave('Digite a chave do secretário.'); return; }
+    btn.disabled = true; btn.textContent = 'Conferindo…';
+    try {
+      await API.get({ action: 'resultado', chave: k });
+      guardarChave(k); $('chave-admin').value = '';
+      slideIdx = 0; location.hash = 'apuracao';
+    } catch (err) { mostrarErroChave(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Abrir apuração →'; }
+  });
+
+  $('ap-sair').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    location.hash = 'resultados';
+  });
+  $('ap-tela').addEventListener('click', () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+
+  /* ---------- Arquivo de conferência (código de votação + voto) ---------- */
+  async function baixarConferencia(formato, btn) {
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando…'; $('erro-conf').hidden = true;
+    try {
+      const params = { action: 'conferencia' }; if (chaveAdmin) params.chave = chaveAdmin;
+      const d = await API.get(params);
+      const cab = ['Código de votação'].concat(d.cargos);
+      const linhas = d.linhas.map(l => [l.codigo].concat(d.cargos.map(c => l.votos[c] || '')));
+      const nome = 'conferencia-votos-' + (d.geradoEm || '').slice(0, 10);
+      if (formato === 'xml') salvar(nome + '.xml', planilhaXML(d.titulo, cab, linhas), 'application/xml');
+      else salvar(nome + '.csv', '﻿' + [cab].concat(linhas).map(r => r.map(csv).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+    } catch (err) { $('erro-conf').textContent = err.message; $('erro-conf').hidden = false; }
+    finally { btn.disabled = false; btn.textContent = txt; }
+  }
+  function csv(v) { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  function xmlEsc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // Planilha XML do Excel (SpreadsheetML): abre direto no Excel e no LibreOffice
+  function planilhaXML(titulo, cab, linhas) {
+    const cel = (v, est) => '<Cell' + (est ? ' ss:StyleID="' + est + '"' : '') + '><Data ss:Type="String">' + xmlEsc(v) + '</Data></Cell>';
+    const row = (r, est) => '<Row>' + r.map(v => cel(v, est)).join('') + '</Row>';
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+      '<Styles><Style ss:ID="t"><Font ss:Bold="1" ss:Size="14"/></Style><Style ss:ID="h"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#E5112B" ss:Pattern="Solid"/></Style></Styles>' +
+      '<Worksheet ss:Name="Conferência"><Table>' +
+      cab.map(() => '<Column ss:Width="150"/>').join('') +
+      row([titulo + ' — conferência de votos'], 't') + '<Row/>' +
+      row(cab, 'h') + linhas.map(r => row(r)).join('') +
+      '</Table></Worksheet></Workbook>';
+  }
+  function salvar(nome, conteudo, tipo) {
+    const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+    const a = document.createElement('a'); a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  $('baixar-xml').addEventListener('click', e => baixarConferencia('xml', e.currentTarget));
+  $('baixar-csv').addEventListener('click', e => baixarConferencia('csv', e.currentTarget));
+
+  function kpi(rot, v, sub) {
+    const d = document.createElement('div'); d.className = 'kpi';
+    const a = document.createElement('span'); a.className = 'eyebrow'; a.textContent = rot;
+    const b = document.createElement('span'); b.className = 'v'; b.textContent = v;
+    const c = document.createElement('span'); c.className = 's'; c.textContent = sub;
+    d.append(a, b, c); return d;
+  }
+
+  function barra(rotulo, votos, base, cls, extra) {
+    const w = document.createElement('div'); w.className = 'barra';
+    const p = pct(votos, base);
+    w.title = rotulo + ': ' + votos + ' voto(s), ' + fmtPct(p);
+    const t = document.createElement('div'); t.className = 'topo-b';
+    const n = document.createElement('span'); n.textContent = rotulo;
+    const v = document.createElement('span'); v.className = 'val';
+    const vb = document.createElement('b'); vb.textContent = votos; v.append(vb, document.createTextNode(' · ' + fmtPct(p)));
+    t.append(n, v);
+    const tr = document.createElement('div'); tr.className = 'trilho';
+    const f = document.createElement('div'); f.className = 'fill ' + cls; f.style.width = Math.min(100, p) + '%';
+    tr.appendChild(f);
+    if (extra) extra(tr);
+    w.append(t, tr); return w;
+  }
+
+  function renderResultado(r) {
+    $('d-titulo').textContent = r.titulo;
+    $('d-status').textContent = r.status === 'Aberta' ? 'Em andamento' : r.status === 'Encerrada' ? 'Encerrada' : 'Não iniciada';
+    $('d-status-tag').className = 'tag ' + r.status;
+    $('d-atualizado').textContent = 'Atualizado às ' + (r.atualizadoEm || '').slice(11, 16);
+
+    const p = r.participacao, k = $('d-kpis'); k.innerHTML = '';
+    k.append(
+      kpi('Votaram', p.votaram, 'de ' + p.cadastrados + ' votantes cadastrados (' + fmtPct(pct(p.votaram, p.cadastrados)) + ')'),
+      kpi('Presentes', p.presentes, 'base para candidaturas únicas'),
+      kpi('Faltam votar', Math.max(0, p.presentes - p.votaram), 'presentes que ainda não votaram')
+    );
+
+    // Conferência
+    $('conf-botoes').hidden = !r.conferenciaLiberada;
+    $('conf-txt').textContent = r.conferenciaLiberada
+      ? 'Baixe a lista com cada código de votação e o voto ao lado. Procure o seu código para conferir que seu voto foi registrado.'
+      : 'A lista com cada código de votação e o voto correspondente fica disponível aqui quando o secretário liberar.';
+
+    // Apuração (só chega com a chave)
+    $('ap-titulo').textContent = r.titulo;
+    $('ap-atualizado').textContent = 'Apuração · atualizado às ' + (r.atualizadoEm || '').slice(11, 16);
+    if (!r.liberado) return;
+    ultimo = r;
+    const temCargos = r.cargos && r.cargos.length;
+    $('d-slide').hidden = !temCargos;
+    $('d-vazio').hidden = !!temCargos;
+    if (!temCargos) return;
+    if (slideIdx >= r.cargos.length) slideIdx = 0;
+    renderSlide();
+  }
+
+  /* ---------- Quadro de resultados: um cargo por vez ---------- */
+  let ultimo = null, slideIdx = 0, timerAuto = null;
+
+  function renderSlide() {
+    const r = ultimo, c = r.cargos[slideIdx], n = r.cargos.length, presentes = r.participacao.presentes;
+    const final = r.status === 'Encerrada';
+
+    // pontos de navegação
+    const pts = $('d-pontos'); pts.innerHTML = '';
+    r.cargos.forEach((cg, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ponto-nav';
+      b.setAttribute('aria-label', cg.cargo); b.setAttribute('aria-current', String(i === slideIdx));
+      b.addEventListener('click', () => irPara(i, true)); pts.appendChild(b);
+    });
+    $('d-ant').disabled = $('d-prox').disabled = n < 2;
+
+    const s = $('d-slide'); s.innerHTML = '';
+    const head = document.createElement('div'); head.className = 'slide-head';
+    const tt = document.createElement('div'); tt.className = 'slide-tit';
+    const e = document.createElement('span'); e.className = 'eyebrow';
+    e.textContent = 'Cargo ' + (slideIdx + 1) + ' de ' + n + ' · ' + (c.tipo === 'unico' ? 'Candidatura única' : c.candidatos.length + ' candidatos');
+    const h2 = document.createElement('h2'); h2.textContent = c.cargo;
+    tt.append(e, h2);
+    const ver = document.createElement('span'); ver.className = 'veredito';
+    head.append(tt, ver);
+    s.appendChild(head);
+
+    const corpo = document.createElement('div'); corpo.className = 'slide-corpo';
+    const nota = document.createElement('p'); nota.className = 'nota';
+
+    if (c.tipo === 'unico') {
+      ver.classList.add(c.aprovado ? 'sim' : 'nao');
+      ver.textContent = c.aprovado ? (final ? 'Aprovado' : 'Atingindo a meta') : (final ? 'Não aprovado' : 'Abaixo da meta');
+      const destaque = document.createElement('div'); destaque.className = 'destaque';
+      const nm = document.createElement('span'); nm.className = 'cand-unico'; nm.textContent = c.candidato.nome;
+      const pc = document.createElement('span'); pc.className = 'grande-pct';
+      pc.textContent = fmtPct(c.percentualSim || 0);
+      const pcl = document.createElement('span'); pcl.className = 'nota'; pcl.textContent = 'de "Sim" entre os presentes · meta ' + r.percentual + '%';
+      destaque.append(avatar(c.candidato, 'xl'), nm, pc, pcl);
+      const barras = document.createElement('div'); barras.className = 'barras';
+      barras.append(
+        barra('Sim', c.votos['Sim'], presentes, 'f-sim', tr => {
+          const m = document.createElement('div'); m.className = 'meta'; m.style.left = 'calc(' + r.percentual + '% - 1px)';
+          m.title = 'Meta: ' + r.percentual + '% dos presentes'; tr.appendChild(m);
+        }),
+        barra('Não', c.votos['Não'], presentes, 'f-nao'),
+        barra('Branco', c.votos['Branco'], presentes, 'f-branco')
+      );
+      nota.textContent = 'Percentuais sobre ' + presentes + ' presentes. A linha preta marca a meta (' + Math.ceil(presentes * r.percentual / 100) + ' votos "Sim").';
+      corpo.append(destaque, barras);
+    } else {
+      if (c.empate) { ver.classList.add('emp'); ver.textContent = 'Empate'; }
+      else if (c.vencedor) { ver.classList.add('sim'); ver.textContent = (final ? 'Eleito: ' : 'Liderando: ') + c.vencedor; }
+      else ver.hidden = true;
+      const lista = document.createElement('div'); lista.className = 'ranking';
+      c.candidatos.forEach((x, i) => {
+        const lider = i === 0 && x.votos > 0 && !c.empate;
+        const row = document.createElement('div'); row.className = 'rank' + (lider ? ' lider' : '');
+        const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = (i + 1) + 'º';
+        const info = barra(x.nome + (x.numero ? ' · ' + x.numero : ''), x.votos, c.total, 'f-cand' + (lider ? ' lider' : ''));
+        info.classList.add('rank-info');
+        row.append(pos, avatar(x, 'lg'), info);
+        lista.appendChild(row);
+      });
+      const br = document.createElement('div'); br.className = 'rank branco';
+      const sp = document.createElement('span'); sp.className = 'pos'; sp.textContent = '—';
+      const bInfo = barra('Branco', c.brancos, c.total, 'f-branco'); bInfo.classList.add('rank-info');
+      br.append(sp, bInfo); lista.appendChild(br);
+      nota.textContent = c.total + ' votos no cargo · ' + c.validos + ' em candidatos. Vence quem tiver mais votos.';
+      corpo.appendChild(lista);
+    }
+    s.append(corpo, nota);
+  }
+
+  function irPara(i, manual) {
+    if (!ultimo || !ultimo.cargos || !ultimo.cargos.length) return;
+    const n = ultimo.cargos.length;
+    slideIdx = (i + n) % n;
+    renderSlide();
+    if (manual && timerAuto) ligarAuto(true); // reinicia a contagem
+  }
+  $('d-ant').addEventListener('click', () => irPara(slideIdx - 1, true));
+  $('d-prox').addEventListener('click', () => irPara(slideIdx + 1, true));
+  document.addEventListener('keydown', e => {
+    if ($('pg-apuracao').hidden || /input|textarea/i.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight') irPara(slideIdx + 1, true);
+    if (e.key === 'ArrowLeft') irPara(slideIdx - 1, true);
+  });
+  // deslizar no celular
+  let toqueX = null;
+  $('d-slide').addEventListener('touchstart', e => { toqueX = e.touches[0].clientX; }, { passive: true });
+  $('d-slide').addEventListener('touchend', e => {
+    if (toqueX == null) return;
+    const dx = e.changedTouches[0].clientX - toqueX; toqueX = null;
+    if (Math.abs(dx) > 50) irPara(slideIdx + (dx < 0 ? 1 : -1), true);
+  });
+
+  function ligarAuto(on) {
+    clearInterval(timerAuto); timerAuto = null;
+    const seg = Number(CFG.PASSAR_RESULTADOS_SEG) || 10;
+    if (on) timerAuto = setInterval(() => { if (!document.hidden && !$('pg-apuracao').hidden) irPara(slideIdx + 1); }, seg * 1000);
+    $('d-auto').setAttribute('aria-pressed', String(!!on));
+    $('d-auto').textContent = on ? '❚❚ Pausar' : '▶ Passar sozinho';
+  }
+  $('d-auto').addEventListener('click', () => ligarAuto(!timerAuto));
+
+  carregarConfig();
+  rota();
+})();
+</script>
+</body>
+</html>
