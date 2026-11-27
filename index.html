@@ -612,7 +612,7 @@
 
     if (c.tipo === 'unico') {
       ver.classList.add(c.aprovado ? 'sim' : 'nao');
-      ver.textContent = c.aprovado ? (final ? 'Aprovado' : 'Atingindo a meta') : (final ? 'Não aprovado' : 'Abaixo da meta');
+      ver.textContent = c.aprovado ? (final ? 'Aprovado' : 'CANDIDATO ELEITO') : (final ? 'Não eleito' : 'Abaixo da meta');
       const destaque = document.createElement('div'); destaque.className = 'destaque';
       const nm = document.createElement('span'); nm.className = 'cand-unico'; nm.textContent = c.candidato.nome;
       const pc = document.createElement('span'); pc.className = 'grande-pct';

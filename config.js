@@ -11,17 +11,17 @@ window.CONFIG = {
   LOGO: 'assets/logo.png',
 
   // Modo urna: após votar, a tela volta sozinha para a identificação (segundos). 0 = desligado
-  RETORNO_AUTOMATICO_SEG: 8,
+  RETORNO_AUTOMATICO_SEG: 4,
 
   // A tela de votar confere o status na planilha a cada X segundos
   // (abre sozinha quando você muda para "Aberta" e trava quando muda para "Encerrada")
-  ATUALIZAR_STATUS_SEG: 15,
+  ATUALIZAR_STATUS_SEG: 5,
 
   // Atualização automática do painel de resultados e da apuração (segundos)
-  ATUALIZAR_PAINEL_SEG: 20,
+  ATUALIZAR_PAINEL_SEG: 5,
 
   // Quadro de resultados: tempo de cada cargo no "Passar sozinho" (segundos)
-  PASSAR_RESULTADOS_SEG: 10,
+  PASSAR_RESULTADOS_SEG: 4,
   // true = o painel já abre passando sozinho (bom para telão)
   PASSAR_AUTOMATICO: false,
 
